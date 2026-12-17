@@ -1,0 +1,68 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการหน้าแรก หน้าละ 3 รายการ
+GET {{host}}/books?page=1&limit=3
+
+### อ่านรายการกรองตามหมวดหมู่
+GET {{host}}/books?category=programming&page=1&limit=10
+
+### ค้นหาจากคำสำคัญ
+GET {{host}}/books/search?q=ฐานข้อมูล
+
+### อ่านรายตัว
+GET {{host}}/books/3
+
+### สร้างรายการใหม่ ต้องได้รหัส 201
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "วิศวกรรมซอฟต์แวร์",
+  "author": "สิรินทร์ ใจงาม",
+  "category": "programming",
+  "price": 440,
+  "year": 2567
+}
+
+### แก้ไขราคาหนังสือเล่มที่ 3 ต้องได้รหัส 200
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "price": 350
+}
+
+### ลบหนังสือเล่มที่ 11 ต้องได้รหัส 204 และไม่มี Body
+DELETE {{host}}/books/11
+
+### ไม่พบรายการ ต้องได้รหัส 404
+GET {{host}}/books/99
+
+### page ไม่ถูกต้อง ต้องได้รหัส 400
+GET {{host}}/books?page=0
+
+### limit เกินเพดาน ต้องได้รหัส 400
+GET {{host}}/books?limit=100
+
+### ไม่ระบุคำค้น ต้องได้รหัส 400
+GET {{host}}/books/search
+
+### รหัสไม่ใช่ตัวเลข ต้องได้รหัส 400
+GET {{host}}/books/abc
+
+### Body สร้างรายการไม่ครบ ต้องได้รหัส 400
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "ข้อมูลไม่ครบ",
+  "author": "ผู้ทดสอบ"
+}
+
+### PATCH ข้อมูลผูกกับ id ต้องได้รหัส 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 999
+}

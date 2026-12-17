@@ -1,0 +1,147 @@
+
+@host = http://localhost:3000/v1
+
+### 1. GET อุปกรณ์ทั้งหมด
+GET {{host}}/equipments
+
+### 2. GET กรองตาม category
+GET {{host}}/equipments?category=camera
+
+### 3. GET พร้อมแบ่งหน้า
+GET {{host}}/equipments?page=1&limit=2
+
+### 4. GET ค้นหาอุปกรณ์
+GET {{host}}/equipments/search?q=Camera
+
+### 5. GET อุปกรณ์ตาม id
+GET {{host}}/equipments/1
+
+### 6. POST เพิ่มอุปกรณ์
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "New Camera",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2568
+}
+
+### 7. PATCH แก้ไขอุปกรณ์
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "name": "Updated Camera",
+  "pricePerDay": 600
+}
+
+### 8. DELETE ลบอุปกรณ์
+DELETE {{host}}/equipments/4
+
+
+### ==============================
+### ทดสอบข้อมูลผิดพลาด
+### ==============================
+
+### ทดลอง 1: category ไม่ถูกต้อง
+GET {{host}}/equipments?category=phone
+
+### ทดลอง 2: page น้อยกว่า 1
+GET {{host}}/equipments?page=0
+
+### ทดลอง 3: limit มากกว่า 50
+GET {{host}}/equipments?limit=100
+
+### ทดลอง 4: name เป็นข้อความว่าง
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2568
+}
+
+### ทดลอง 5: pricePerDay เกิน 5000
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Camera",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 6000,
+  "year": 2568
+}
+
+### ทดลอง 6: year ไม่อยู่ในช่วงที่กำหนด
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Camera",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2570
+}
+
+### ทดลอง 7: repair แต่กำหนดราคาไม่เป็น 0
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Broken Camera",
+  "category": "camera",
+  "status": "repair",
+  "pricePerDay": 500,
+  "year": 2568
+}
+
+### ทดลอง 8: แอบส่ง id เข้ามา
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 99,
+  "name": "Fake Camera",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2568
+}
+
+### ทดลอง 9: PATCH ส่ง Body ว่าง
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### ทดลอง 10: PATCH พยายามแก้ไข id
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "name": "Fake Update"
+}
+
+### ทดลอง 11: PATCH เปลี่ยนสถานะเป็น repair
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "repair"
+}
+
+### ทดลอง 12: PATCH ราคาเกินขอบเขต
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "pricePerDay": 7000
+}

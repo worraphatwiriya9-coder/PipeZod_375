@@ -1,0 +1,29 @@
+
+import {
+  BadRequestException,
+  Injectable,
+  PipeTransform,
+} from '@nestjs/common';
+import { z } from 'zod';
+
+@Injectable()
+export class ZodValidationPipe<T> implements PipeTransform {
+  constructor(private readonly schema: z.ZodType<T>) {}
+
+  transform(value: unknown): T {
+    const result = this.schema.safeParse(value);
+
+    if (!result.success) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Validation failed',
+        errors: result.error.issues.map((issue) => ({
+          field: issue.path.join('.') || '_root',
+          message: issue.message,
+        })),
+      });
+    }
+
+    return result.data;
+  }
+}
